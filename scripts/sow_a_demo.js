@@ -734,12 +734,14 @@ function buildGuion(sow, opts = {}) {
         for (const L of titulosBotones(Y)) { const t = salidaPor(outsY, L); if (t && t !== tomado) cola.push({ pre: ruta.slice(0, k + 1), Y, L, t, contexto: nombreBase }); }
       }
     };
+    // Tope de recorridos por flujo en la lista. Lo que no entra se avisa con su nombre: antes se quitaba en silencio.
+    const topeOp = 12, topeAlt = 8; const recortados = [];
     let m = 0; const firmas = new Map();   // firma de la ruta -> { clave, base } del recorrido que ya la muestra
     function recorridoEleccion(p, out) {
       const { ruta, vuelve, desde } = seguirDesde(p.pre, p.t);
       const firma = `${ruta.map((x) => x.id).join(">")}|${vuelve ? vuelve.id : ""}`; const clave = `${sinPrefijo(p.Y.id)}:${norm(p.L)}`;
       if (firmas.has(firma)) { registrarOpcion(a.id, p.Y.id, p.L, firmas.get(firma)); return; }
-      if (m >= 12) return;
+      if (m >= topeOp) { recortados.push(p.contexto ? `${p.contexto} → ${mock(p.L)}` : mock(p.L)); return; }
       const etapa = mock(p.Y.etapa || p.Y.diagrama || "");
       const nombre = unico(p.contexto ? `${p.contexto} → ${mock(p.L)}` : `${corto} · ${mock(p.L)}`, etapa || sinPrefijo(p.Y.id));
       const ps = pasosDeRuta(ruta, vuelve, { k: p.pre.length - 1, etiqueta: p.L });
@@ -753,15 +755,20 @@ function buildGuion(sow, opts = {}) {
     // Ramas que decide el sistema (no la persona); detrás de cada una, las decisiones de la persona que aparecen en ese camino
     const alternosJ = []; const vistos = new Set(); let n = 0;
     for (const { X, o } of alternos) {
-      if (n >= 8 || !o.to || X._de) continue;   // las ramas del flujo al que se continúa ya salen en su propio recorrido
+      if (!o.to || X._de) continue;   // las ramas del flujo al que se continúa ya salen en su propio recorrido
       const { ruta, vuelve, desde } = seguirDesde(camino(X), o.to);
       const sig = ruta.map((x) => x.id).join(">"); if (vistos.has(sig)) continue; vistos.add(sig);
       const dec = (o.via || []).filter((v) => v.tipo === "decision").pop() || {};
+      if (n >= topeAlt) { recortados.push(`${mock(String(dec.diagrama || X.diagrama || a.nombre).replace(/[¿?]/g, "").trim())}: ${mock(o.label || "otro caso")}`); continue; }
       const nombreAlt = unico(`${corto} · ${mock(String(dec.diagrama || X.diagrama || a.nombre).replace(/[¿?]/g, "").trim())}: ${mock(o.label || "otro caso")}`);
       const clave = `${sinPrefijo(dec.id || X.id)}:${norm(o.label || "")}`;
       alternosJ.push(nuevo(`${idBase}${sfx}_alt${++n}`, nombreAlt + sufijo, `${parBase}_alt${n}`, `Camino alterno decidido por el sistema: ${mock(o.label || "otro caso")}.`, [], pasosDeRuta(ruta, vuelve), clave));
       registrarRuta(ruta, { clave, base: nombreAlt }, false);
       const cola = []; eleccionesEnRuta(ruta, desde, nombreAlt, cola); for (const q of cola) recorridoEleccion(q, alternosJ);
+    }
+    if (recortados.length) {
+      const av = `${a.id}: ${recortados.length} recorrido(s) no salen en la lista por el tope (${topeAlt} caminos del sistema y ${topeOp} opciones de la persona por flujo): ${recortados.map((x) => `«${x}»`).join(", ")}.`;
+      if (!avisos.includes(av)) avisos.push(av);
     }
     return [principalJ, ...eleccionesJ, ...alternosJ];
 

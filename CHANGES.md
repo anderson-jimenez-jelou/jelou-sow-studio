@@ -6,7 +6,9 @@
 - All journeys: a web view with options (`chips`) shows the option that names the path, and each reason of failure has its own screen (two failures of the same step shared the first one's text).
 - UAT: the complete journey is linked to a case when it shows that option, in its path or in a branch.
 - `assets/visuales/kit-extension.js`: colours of the three marks, same look as the jelou-demo-whatsapp kit, for older kits. `scripts/sow_a_narracion.js`: the voice draft reads each mark's own text.
-- Docs: SKILL.md, references/simulador-visual.md §1f, simulador-fidelidad.md rule 8, sow-json-format.md, simulador-voz.md. Tests: demo.test.js (marks in order, buttons, repeated screens, flow outside the chain, numbering, warning).
+- Journeys over the cap (8 system alternates, 12 options of the person per flow) were dropped without a word: the console now names them. The caps are the same.
+- Diagrams (`scripts/lib/diagram.js`, `scripts/lib/figuras.js`, `scripts/build_sow_docx.js`): a second entry whose arrow skips layers no longer cuts the drawing; an exit that continues in another flow is drawn as that continuation, not as «Fin»; the shared figure is called «Cierres comunes» when the flow has no advisor («Handoff común» otherwise).
+- Docs: SKILL.md, references/simulador-visual.md §1f, simulador-fidelidad.md rule 8, sow-json-format.md, simulador-voz.md. Tests: demo.test.js (marks in order, buttons, repeated screens, flow outside the chain, numbering, warning, cap); figuras.test.js (three diagram cases).
 - Local change, not uploaded to the library.
 
 # Optional voice copy of the simulator (business and technical narration)
