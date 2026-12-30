@@ -369,13 +369,14 @@ const sowRecorridos = () => ({
     assert(m.some((y) => /«Otra hora» vuelve a «Llamada»/.test(y.t)), "an option that goes back says where");
     assert.strictEqual(c.pasos.filter((p) => /¿A qué hora te llamamos/.test(p.texto || "")).length, 1, "nothing is repeated");
   });
-  t("recorridos: a flow with more alternates than the cap says which ones are not in the list", () => {
+  t("recorridos: every system alternate is listed; a cap set in the SOW warns with the names it leaves out", () => {
     const s = sowRecorridos(); const p = s.agentes[0].pasos; const d = p.find((x) => x.id === "P5");
-    assert(!buildGuion(s).avisos.some((x) => /por el tope/.test(x)), "nothing to say when all fit");
     for (let i = 1; i <= 10; i++) { d.siguiente.push({ a: `E${i}`, si: `motivo ${i}` }); p.push({ id: `E${i}`, tipo: "mensaje", etapa: "Error", mensaje: `Aviso del motivo ${i}.`, siguiente: [{ a: "PF" }] }); }
-    const r2 = buildGuion(s); const nombres = r2.guion.journeys.map((j) => j.nombre); const av = r2.avisos.filter((x) => /no salen en la lista por el tope/.test(x));
-    assert.strictEqual(av.length, 1); assert.strictEqual(r2.guion.journeys.filter((j) => /^f1_alt\d+$/.test(j.id)).length, 8);
-    for (let i = 1; i <= 10; i++) assert(nombres.some((n) => n.endsWith(`: motivo ${i}`)) !== av[0].includes(`: motivo ${i}»`), `motivo ${i}: in the list or in the warning`);
+    const libre = buildGuion(JSON.parse(JSON.stringify(s))); const alt = (x) => x.guion.journeys.filter((j) => /^f1_alt\d+$/.test(j.id)).length;
+    assert(alt(libre) >= 11, `alternates: ${alt(libre)}`); for (let i = 1; i <= 10; i++) assert(libre.guion.journeys.some((j) => j.nombre.endsWith(`: motivo ${i}`)), `motivo ${i}`);
+    assert(!libre.avisos.some((x) => /por el tope/.test(x)));
+    s.demo = { max_alternos: 5 }; const corto = buildGuion(s); assert.strictEqual(alt(corto), 5);
+    assert(corto.avisos.some((x) => /no salen en la lista por el tope .*: motivo 10»/.test(x)), "says which ones were left out");
   });
   t("recorridos: a decision the person takes with a button is its own journey, with that button as the auto-played option", () => {
     const j = J(/^F1 · Bienvenida y términos · No acepto$/); assert(j, g.journeys.map((x) => x.nombre).join(" | "));

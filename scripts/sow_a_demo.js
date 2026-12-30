@@ -734,8 +734,8 @@ function buildGuion(sow, opts = {}) {
         for (const L of titulosBotones(Y)) { const t = salidaPor(outsY, L); if (t && t !== tomado) cola.push({ pre: ruta.slice(0, k + 1), Y, L, t, contexto: nombreBase }); }
       }
     };
-    // Tope de recorridos por flujo en la lista. Lo que no entra se avisa con su nombre: antes se quitaba en silencio.
-    const topeOp = 12, topeAlt = 8; const recortados = [];
+    // Salen todos los recorridos. El tope solo frena un SOW con tantas combinaciones que la lista no se pueda usar; si recorta, se avisa.
+    const topeOp = 60, topeAlt = Number(demo.max_alternos) || 60; const recortados = [];
     let m = 0; const firmas = new Map();   // firma de la ruta -> { clave, base } del recorrido que ya la muestra
     function recorridoEleccion(p, out) {
       const { ruta, vuelve, desde } = seguirDesde(p.pre, p.t);
